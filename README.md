@@ -41,5 +41,7 @@ Proyek ini mengikuti strategi **Git Flow**:
 - Branch `feature/*`: Untuk pengembangan fitur paralel (misal: Notifikasi Email).
 - Merge dilakukan melalui Pull Request setelah melalui proses testing.
 
+tes
+
 ---
 **Dibuat untuk UTS Pemrograman Fullstack - Semester 6**
