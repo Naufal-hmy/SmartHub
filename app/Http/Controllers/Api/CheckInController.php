@@ -1,37 +1,64 @@
-// app/Http/Controllers/Api/CheckInController.php
+<?php
+
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use Illuminate\Http\Request;
 
-class CheckInController extends Controller {
-    public function checkIn(Request $request, $id) {
+class CheckInController extends Controller
+{
+    public function checkIn(Request $request, $id)
+    {
         $booking = Booking::with('equipment')->findOrFail($id);
 
-        // Update status check-in dan status alat [cite: 85, 112]
+        // Security Fix: Ensure the authenticated user owns this booking
+        if ($booking->user_id !== auth()->id()) {
+            return $this->handleResponse($request, 'error', 'Anda tidak memiliki otoritas.', 403);
+        }
+
+        if ($booking->status !== 'approved') {
+            return $this->handleResponse($request, 'error', 'Peminjaman belum disetujui Admin.', 400);
+        }
+
+        if ($booking->checked_in_at) {
+            return $this->handleResponse($request, 'error', 'Sudah check-in.', 400);
+        }
+
         $booking->update(['checked_in_at' => now()]);
         $booking->equipment->update(['status' => 'borrowed']);
 
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Check-in peralatan berhasil dicatat',
-            'data' => $booking
-        ], 200);
+        return $this->handleResponse($request, 'success', 'Check-in berhasil dicatat secara real-time.');
     }
-}
 
-public function checkIn(Request $request, $bookingId) {
-    $booking = Booking::findOrFail($bookingId);
-    
-    $booking->update([
-        'checked_in_at' => now(),
-    ]);
+    public function checkOut(Request $request, $id)
+    {
+        $booking = Booking::with('equipment')->findOrFail($id);
 
-    $booking->equipment->update(['status' => 'borrowed']);
+        if ($booking->user_id !== auth()->id()) {
+            return $this->handleResponse($request, 'error', 'Anda tidak memiliki otoritas.', 403);
+        }
 
-    return response()->json([
-        'message' => 'Check-in berhasil dilakukan secara real-time',
-        'data' => $booking
-    ], 200);
+        if (!$booking->checked_in_at) {
+            return $this->handleResponse($request, 'error', 'Alat belum di-check-in.', 400);
+        }
+
+        if ($booking->checked_out_at) {
+            return $this->handleResponse($request, 'error', 'Sudah check-out.', 400);
+        }
+
+        $booking->update(['checked_out_at' => now()]);
+        $booking->equipment->update(['status' => 'available']);
+
+        return $this->handleResponse($request, 'success', 'Check-out berhasil. Alat kembali tersedia.');
+    }
+
+    private function handleResponse(Request $request, $status, $message, $code = 200)
+    {
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json(['status' => $status, 'message' => $message], $code);
+        }
+
+        return redirect()->back()->with($status, $message);
+    }
 }

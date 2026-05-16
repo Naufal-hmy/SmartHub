@@ -1,58 +1,45 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Smart-Hub Management System (UTS Project)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Manajemen Smart-Hub ini dirancang untuk mengelola peminjaman ruang kerja dan peralatan studio bagi komunitas kreatif. Proyek ini dibangun menggunakan Laravel 13 sebagai bagian dari UTS Pemrograman Fullstack.
 
-## About Laravel
+## 🔑 Kredensial Login (Testing)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Silakan gunakan akun berikut untuk menguji fitur Role-Based Access:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@gmail.com` | `password` |
+| **Member** | `member@gmail.com` | `password` |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🗄️ Basis Data (MySQL)
 
-## Learning Laravel
+Sistem ini menggunakan migrasi Laravel untuk mengelola skema database.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Instalasi Awal:
+1. Jalankan `composer install`.
+2. Salin `.env.example` menjadi `.env` dan sesuaikan koneksi DB.
+3. Jalankan `php artisan key:generate`.
+4. Jalankan `php artisan migrate --seed` untuk membuat tabel dan data awal.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Hasil Export Database (.sql):
+Jika Anda membutuhkan file export database manual, silakan letakkan di direktori berikut:
+`database/sql/smart_hub_db.sql`
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## ✨ Fitur Utama (Standard UTS)
 
-## Agentic Development
+- **Manajemen Inventaris**: CRUD lengkap untuk peralatan dan gedung studio.
+- **Approval System**: Alur persetujuan Admin untuk setiap permohonan pinjam dari member.
+- **Tampilan Tablet (Member UI)**: Antarmuka khusus member yang touch-friendly untuk check-in/out di lokasi.
+- **Anti-Overlap Logic**: Pencegahan cerdas jadwal tumpang tindih pada alat yang sama.
+- **Auto-Available**: Fitur otomatis mengembalikan status alat jika waktu peminjaman telah habis.
+- **Keamanan API**: Autentikasi menggunakan Laravel Sanctum untuk proses check-in tablet yang aman.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 🚀 Strategi Pengembangan (Git Strategy)
 
-```bash
-composer require laravel/boost --dev
+Proyek ini mengikuti strategi **Git Flow**:
+- Branch `main`: Kode produksi stabil.
+- Branch `feature/*`: Untuk pengembangan fitur paralel (misal: Notifikasi Email).
+- Merge dilakukan melalui Pull Request setelah melalui proses testing.
 
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+**Dibuat untuk UTS Pemrograman Fullstack - Semester 6**

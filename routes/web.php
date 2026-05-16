@@ -1,13 +1,29 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-// routes/web.php
-Route::resource('equipments', EquipmentController::class);
+use App\Http\Controllers\EquipmentController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\WebAuthController;
+use App\Http\Controllers\TabletController;
 
-// routes/api.php
-Route::post('/check-in/{id}', [CheckInController::class, 'checkIn'])
-     ->middleware('auth:sanctum'); // Keamanan berbasis token [cite: 39, 74]
+Route::get('/login', [WebAuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [WebAuthController::class, 'login']);
+Route::post('/logout', [WebAuthController::class, 'logout'])->name('logout');
 
-Route::get('/', function () {
-    return view('welcome');
+Route::middleware('auth')->group(function () {
+    Route::resource('equipments', EquipmentController::class);
+    Route::resource('bookings', BookingController::class);
+    Route::post('/bookings/{booking}/approve', [BookingController::class, 'approve'])->name('bookings.approve');
+    Route::post('/bookings/{booking}/reject', [BookingController::class, 'reject'])->name('bookings.reject');
+    Route::resource('users', UserController::class);
+
+    // Tablet & Check-in Routes
+    Route::get('/tablet', [TabletController::class, 'index'])->name('tablet.index');
+    Route::post('/check-in/{id}', [\App\Http\Controllers\Api\CheckInController::class, 'checkIn']);
+    Route::post('/check-out/{id}', [\App\Http\Controllers\Api\CheckInController::class, 'checkOut']);
+
+    Route::get('/', function () {
+        return redirect()->route('equipments.index');
+    });
 });

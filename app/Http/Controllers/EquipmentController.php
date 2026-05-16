@@ -2,63 +2,73 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Equipment;
 use Illuminate\Http\Request;
 
 class EquipmentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Unauthorized. Hanya Admin yang dapat mengakses halaman ini.');
+        }
+
+        // Auto-sync status: Pastikan status sinkron dengan data check-in nyata
+        $equipments_list = Equipment::all();
+        foreach ($equipments_list as $eq) {
+            $hasActive = \App\Models\Booking::where('equipment_id', $eq->id)
+                ->whereNotNull('checked_in_at')
+                ->whereNull('checked_out_at')
+                ->exists();
+            $eq->update(['status' => $hasActive ? 'borrowed' : 'available']);
+        }
+
+        $equipments = Equipment::all();
+        return view('equipments.index', compact('equipments'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        if (auth()->user()->role !== 'admin') abort(403);
+        return view('equipments.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        if (auth()->user()->role !== 'admin') abort(403);
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'required|string',
+            'status' => 'required|in:available,borrowed'
+        ]);
+
+        Equipment::create($validated);
+        return redirect()->route('equipments.index')->with('success', 'Equipment added successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function edit(Equipment $equipment)
     {
-        //
+        if (auth()->user()->role !== 'admin') abort(403);
+        return view('equipments.edit', compact('equipment'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function update(Request $request, Equipment $equipment)
     {
-        //
+        if (auth()->user()->role !== 'admin') abort(403);
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'required|string',
+            'status' => 'required|in:available,borrowed'
+        ]);
+
+        $equipment->update($validated);
+        return redirect()->route('equipments.index')->with('success', 'Equipment updated successfully.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Equipment $equipment)
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        if (auth()->user()->role !== 'admin') abort(403);
+        $equipment->delete();
+        return redirect()->route('equipments.index')->with('success', 'Equipment deleted successfully.');
     }
 }
