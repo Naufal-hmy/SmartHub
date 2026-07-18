@@ -12,8 +12,73 @@
             </div>
         </div>
 
-        <div class="bg-white shadow-xl ring-1 ring-black ring-opacity-5 rounded-2xl overflow-hidden border border-gray-100">
-            <div class="overflow-x-auto">
+        <div class="bg-white shadow-xl ring-1 ring-black ring-opacity-5 sm:rounded-2xl overflow-hidden border border-gray-100">
+            <!-- Mobile View (Cards) -->
+            <div class="block sm:hidden">
+                <ul role="list" class="divide-y divide-gray-200">
+                    <li v-for="booking in bookings" :key="booking.id" class="p-4 bg-white hover:bg-gray-50">
+                        <div class="flex items-center justify-between space-x-4 mb-2">
+                            <div class="flex items-center space-x-3">
+                                <div class="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-sm">
+                                    {{ booking.user?.name ? booking.user.name.charAt(0) : '?' }}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">{{ booking.user?.name || '-' }}</p>
+                                    <p class="text-xs text-gray-500">{{ booking.equipment?.name || '-' }}</p>
+                                </div>
+                            </div>
+                            <span :class="[
+                                booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : 
+                                booking.status === 'approved' ? 'bg-green-100 text-green-800 border-green-200' : 'bg-rose-100 text-rose-800 border-rose-200',
+                                'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold border'
+                            ]">
+                                {{ booking.status === 'pending' ? 'MENUNGGU' : (booking.status === 'approved' ? 'DISETUJUI' : 'DITOLAK') }}
+                            </span>
+                        </div>
+                        <div class="mt-2 text-xs text-gray-600 grid grid-cols-2 gap-2">
+                            <div>
+                                <span class="block text-gray-400 font-medium">Pinjam</span>
+                                {{ formatDateOnly(booking.start_time) }} {{ formatTimeOnly(booking.start_time) }}
+                            </div>
+                            <div>
+                                <span class="block text-gray-400 font-medium">Kembali</span>
+                                {{ formatDateOnly(booking.end_time) }} {{ formatTimeOnly(booking.end_time) }}
+                            </div>
+                        </div>
+                        <div class="mt-4 flex flex-wrap gap-2 justify-end">
+                            <!-- Mobile Aksi -->
+                            <template v-if="booking.status === 'pending' && ['superadmin', 'admin'].includes($page.props.auth.user.role)">
+                                <form @submit.prevent="approveBooking(booking.id)" class="m-0">
+                                    <button type="submit" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-green-600 hover:bg-green-700 shadow-sm">Setujui</button>
+                                </form>
+                                <form @submit.prevent="rejectBooking(booking.id)" class="m-0">
+                                    <button type="submit" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-rose-600 hover:bg-rose-700 shadow-sm">Tolak</button>
+                                </form>
+                            </template>
+                            
+                            <template v-if="booking.status === 'approved' && ['superadmin', 'admin'].includes($page.props.auth.user.role)">
+                                <form v-if="!booking.checked_in_at" @submit.prevent="checkIn(booking.id)" class="m-0">
+                                    <button type="submit" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">Check In</button>
+                                </form>
+                                <form v-else @submit.prevent="checkOut(booking.id)" class="m-0">
+                                    <button type="submit" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-blue-600 hover:bg-blue-700 shadow-sm">Check Out</button>
+                                </form>
+                            </template>
+                            
+                            <template v-if="$page.props.auth.user.role === 'superadmin'">
+                                <Link :href="`/bookings/${booking.id}/edit`" class="inline-flex items-center px-3 py-1.5 border border-gray-300 text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50 shadow-sm">Edit</Link>
+                                <button @click="deleteBooking(booking.id)" class="inline-flex items-center px-3 py-1.5 border border-red-300 text-xs font-medium rounded text-red-700 bg-white hover:bg-red-50 shadow-sm">Hapus</button>
+                            </template>
+                        </div>
+                    </li>
+                    <li v-if="bookings.length === 0" class="p-4 text-center text-sm text-gray-500">
+                        Belum ada peminjaman.
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Desktop View (Table) -->
+            <div class="hidden sm:block overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50 border-b border-gray-200">
                         <tr>
