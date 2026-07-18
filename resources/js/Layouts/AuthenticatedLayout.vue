@@ -28,7 +28,7 @@
                             <UsersIcon class="mr-4 flex-shrink-0 h-6 w-6" :class="$page.url.startsWith('/users') ? 'text-indigo-500' : 'text-gray-400'" />
                             Manage Users
                         </Link>
-                        <Link v-if="$page.props.auth.user.role === 'member'" href="/dashboard" :class="['flex items-center px-2 py-2 text-base font-medium rounded-md', $page.url.startsWith('/dashboard') ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900']" @click="sidebarOpen = false">
+                        <Link href="/dashboard" :class="['flex items-center px-2 py-2 text-base font-medium rounded-md', $page.url.startsWith('/dashboard') ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900']" @click="sidebarOpen = false">
                             <DeviceTabletIcon class="mr-4 flex-shrink-0 h-6 w-6" :class="$page.url.startsWith('/dashboard') ? 'text-indigo-500' : 'text-gray-400'" />
                             Dashboard
                         </Link>
@@ -59,7 +59,7 @@
                         Manage Users
                     </Link>
                 </template>
-                <template v-if="$page.props.auth.user.role === 'member'">
+                <template v-if="true">
                     <Link href="/dashboard" :class="['flex items-center px-2 py-2 text-sm font-medium rounded-md', $page.url.startsWith('/dashboard') ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900']">
                         <DeviceTabletIcon class="mr-3 flex-shrink-0 h-6 w-6" :class="$page.url.startsWith('/dashboard') ? 'text-indigo-500' : 'text-gray-400'" aria-hidden="true" />
                         Dashboard

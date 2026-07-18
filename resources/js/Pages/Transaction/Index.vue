@@ -60,7 +60,7 @@
                                 <form v-if="!booking.checked_in_at" @submit.prevent="checkIn(booking.id)" class="m-0">
                                     <button type="submit" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">Check In</button>
                                 </form>
-                                <form v-else @submit.prevent="checkOut(booking.id)" class="m-0">
+                                <form v-else-if="!booking.checked_out_at" @submit.prevent="checkOut(booking.id)" class="m-0">
                                     <button type="submit" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-blue-600 hover:bg-blue-700 shadow-sm">Check Out</button>
                                 </form>
                             </template>
@@ -141,7 +141,7 @@
                                     <form v-if="!booking.checked_in_at" @submit.prevent="checkIn(booking.id)" class="inline m-0">
                                         <button type="submit" class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors">Check In</button>
                                     </form>
-                                    <form v-else @submit.prevent="checkOut(booking.id)" class="inline m-0">
+                                    <form v-else-if="!booking.checked_out_at" @submit.prevent="checkOut(booking.id)" class="inline m-0">
                                         <button type="submit" class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors">Check Out</button>
                                     </form>
                                 </template>
