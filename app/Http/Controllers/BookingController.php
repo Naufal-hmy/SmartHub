@@ -90,16 +90,20 @@ class BookingController extends Controller
             'end_time' => 'required|date|after:start_time',
         ]);
 
-        // Logic Sederhana: Hanya blokir jika SUDAH ADA jadwal yang di-APPROVE oleh Admin
-        $overlap = Booking::where('equipment_id', $request->equipment_id)
-            ->where('status', 'approved')
-            ->where(function ($query) use ($request) {
-                $query->whereBetween('start_time', [$request->start_time, $request->end_time])
-                    ->orWhereBetween('end_time', [$request->start_time, $request->end_time]);
-            })->exists();
+        // Logic Overlap: Hanya blokir (validasi ketat) jika member biasa yang meminjam. 
+        // Admin & Superadmin memiliki keleluasaan (prioritas) untuk membuat pesanan di waktu yang sama,
+        // dan berhak me-reject pesanan member lain yang bentrok saat proses persetujuan.
+        if (!in_array(auth()->user()->role, ['superadmin', 'admin'])) {
+            $overlap = Booking::where('equipment_id', $request->equipment_id)
+                ->where('status', 'approved')
+                ->where(function ($query) use ($request) {
+                    $query->whereBetween('start_time', [$request->start_time, $request->end_time])
+                        ->orWhereBetween('end_time', [$request->start_time, $request->end_time]);
+                })->exists();
 
-        if ($overlap) {
-            return back()->withErrors(['equipment_id' => 'Alat sudah dipesan dan DISETUJUI oleh orang lain di jam tersebut.'])->withInput();
+            if ($overlap) {
+                return back()->withErrors(['equipment_id' => 'Alat sudah dipesan dan DISETUJUI oleh orang lain di jam tersebut. Harap pilih jadwal lain.'])->withInput();
+            }
         }
 
         Booking::create($validated);
@@ -169,18 +173,8 @@ class BookingController extends Controller
             abort(403, 'Hanya Admin/Superadmin yang dapat menyetujui peminjaman.');
         }
         
-        // Double check for overlap again before approving (to be safe)
-        $overlap = Booking::where('equipment_id', $booking->equipment_id)
-            ->where('id', '!=', $booking->id)
-            ->where('status', 'approved') // Check against already approved ones
-            ->where(function ($query) use ($booking) {
-                $query->whereBetween('start_time', [$booking->start_time, $booking->end_time])
-                    ->orWhereBetween('end_time', [$booking->start_time, $booking->end_time]);
-            })->exists();
-
-        if ($overlap) {
-            return back()->withErrors(['error' => 'Gagal menyetujui. Sudah ada peminjaman lain yang disetujui di jam yang sama.']);
-        }
+        // Admin memiliki kewenangan penuh untuk menyetujui peminjaman (prioritas/override).
+        // Kita tidak akan memblokir di sini, biarkan Admin menentukan sendiri kebijakannya.
 
         $booking->update(['status' => 'approved']);
 

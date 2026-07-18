@@ -71,6 +71,16 @@
                                     </form>
                                 </template>
                                 
+                                <!-- Opsi Check In & Check Out (Admin & Superadmin dapat melakukan ini untuk siapapun) -->
+                                <template v-if="booking.status === 'approved' && ['superadmin', 'admin'].includes($page.props.auth.user.role)">
+                                    <form v-if="!booking.checked_in_at" @submit.prevent="checkIn(booking.id)" class="inline m-0">
+                                        <button type="submit" class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors">Check In</button>
+                                    </form>
+                                    <form v-else @submit.prevent="checkOut(booking.id)" class="inline m-0">
+                                        <button type="submit" class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors">Check Out</button>
+                                    </form>
+                                </template>
+                                
                                 <!-- Opsi Edit & Delete (Hanya Superadmin) -->
                                 <template v-if="$page.props.auth.user.role === 'superadmin'">
                                     <Link :href="`/bookings/${booking.id}/edit`" class="text-indigo-600 hover:text-indigo-900 ml-2" title="Edit">
@@ -135,6 +145,18 @@ const rejectBooking = (id) => {
 const deleteBooking = (id) => {
     if (confirm('Hapus permanen data peminjaman ini?')) {
         router.delete(`/bookings/${id}`);
+    }
+};
+
+const checkIn = (id) => {
+    if (confirm('Tandai sebagai Check-In (Sedang Dipinjam)?')) {
+        router.post(`/check-in/${id}`);
+    }
+};
+
+const checkOut = (id) => {
+    if (confirm('Tandai sebagai Check-Out (Sudah Dikembalikan)?')) {
+        router.post(`/check-out/${id}`);
     }
 };
 </script>
