@@ -12,8 +12,17 @@ class BookingController extends Controller
     public function index()
     {
         $this->syncExpiredBookings();
-        $bookings = Booking::with(['user', 'equipment'])->get();
-        return view('bookings.index', compact('bookings'));
+        
+        $query = Booking::with(['user', 'equipment'])->orderBy('created_at', 'desc');
+        
+        if (auth()->user()->role === 'member') {
+            $query->where('user_id', auth()->id());
+        }
+        
+        $bookings = $query->get();
+        return \Inertia\Inertia::render('Transaction/Index', [
+            'bookings' => $bookings
+        ]);
     }
 
     private function syncExpiredBookings()
@@ -46,7 +55,7 @@ class BookingController extends Controller
 
     public function create()
     {
-        $users = auth()->user()->role === 'admin' ? User::all() : collect([auth()->user()]);
+        $users = in_array(auth()->user()->role, ['superadmin', 'admin']) ? User::all() : collect([auth()->user()]);
         $equipments = Equipment::all();
         // Ambil semua booking yang sudah disetujui untuk referensi ketersediaan
         $takenBookings = Booking::with(['user', 'equipment'])
@@ -54,13 +63,17 @@ class BookingController extends Controller
             ->where('end_time', '>', now())
             ->get();
             
-        return view('bookings.create', compact('users', 'equipments', 'takenBookings'));
+        return \Inertia\Inertia::render('Transaction/Create', [
+            'users' => $users,
+            'equipments' => $equipments,
+            'takenBookings' => $takenBookings
+        ]);
     }
 
     public function store(Request $request)
     {
         // Jika member, paksa user_id ke ID diri sendiri
-        if (auth()->user()->role !== 'admin') {
+        if (!in_array(auth()->user()->role, ['superadmin', 'admin'])) {
             $request->merge(['user_id' => auth()->id()]);
         }
 
@@ -91,22 +104,26 @@ class BookingController extends Controller
 
         Booking::create($validated);
         
-        return redirect()->route('bookings.index')->with('success', 'Jadwal Peminjaman berhasil ditambahkan.');
+        return redirect()->route('bookings.index')->with('message', 'Jadwal Peminjaman berhasil ditambahkan.');
     }
 
     public function edit(Booking $booking)
     {
-        if (auth()->user()->role !== 'admin') {
-            abort(403, 'Akses ditolak. Hanya Admin yang dapat mengubah data.');
+        if (auth()->user()->role !== 'superadmin') {
+            abort(403, 'Akses ditolak. Hanya Superadmin yang dapat mengubah data.');
         }
         $users = User::all();
         $equipments = Equipment::all();
-        return view('bookings.edit', compact('booking', 'users', 'equipments'));
+        return \Inertia\Inertia::render('Transaction/Edit', [
+            'booking' => $booking,
+            'users' => $users,
+            'equipments' => $equipments
+        ]);
     }
 
     public function update(Request $request, Booking $booking)
     {
-        if (auth()->user()->role !== 'admin') {
+        if (auth()->user()->role !== 'superadmin') {
             abort(403);
         }
         $validated = $request->validate([
@@ -134,22 +151,22 @@ class BookingController extends Controller
         }
 
         $booking->update($validated);
-        return redirect()->route('bookings.index')->with('success', 'Jadwal Peminjaman berhasil diubah.');
+        return redirect()->route('bookings.index')->with('message', 'Jadwal Peminjaman berhasil diubah.');
     }
 
     public function destroy(Booking $booking)
     {
-        if (auth()->user()->role !== 'admin') {
+        if (auth()->user()->role !== 'superadmin') {
             abort(403);
         }
         $booking->delete();
-        return redirect()->route('bookings.index')->with('success', 'Jadwal Peminjaman berhasil dihapus.');
+        return redirect()->route('bookings.index')->with('message', 'Jadwal Peminjaman berhasil dihapus.');
     }
 
     public function approve(Booking $booking)
     {
-        if (auth()->user()->role !== 'admin') {
-            abort(403, 'Hanya Admin yang dapat menyetujui peminjaman.');
+        if (!in_array(auth()->user()->role, ['superadmin', 'admin'])) {
+            abort(403, 'Hanya Admin/Superadmin yang dapat menyetujui peminjaman.');
         }
         
         // Double check for overlap again before approving (to be safe)
@@ -172,15 +189,15 @@ class BookingController extends Controller
             $booking->equipment->update(['status' => 'borrowed']);
         }
 
-        return back()->with('success', 'Peminjaman disetujui.');
+        return back()->with('message', 'Peminjaman disetujui.');
     }
 
     public function reject(Booking $booking)
     {
-        if (auth()->user()->role !== 'admin') {
-            abort(403, 'Hanya Admin yang dapat menolak peminjaman.');
+        if (!in_array(auth()->user()->role, ['superadmin', 'admin'])) {
+            abort(403, 'Hanya Admin/Superadmin yang dapat menolak peminjaman.');
         }
         $booking->update(['status' => 'rejected']);
-        return back()->with('success', 'Peminjaman ditolak.');
+        return back()->with('message', 'Peminjaman ditolak.');
     }
 }

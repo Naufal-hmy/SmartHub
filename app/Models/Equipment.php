@@ -11,7 +11,7 @@ class Equipment extends Model
 
     protected $table = 'equipments';
 
-    protected $fillable = ['name', 'description', 'status'];
+    protected $fillable = ['name', 'description', 'status', 'image_path'];
 
     public function bookings()
     {
