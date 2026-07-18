@@ -5,7 +5,7 @@ use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WebAuthController;
-use App\Http\Controllers\TabletController;
+use App\Http\Controllers\DashboardController;
 
 Route::get('/login', [WebAuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [WebAuthController::class, 'login']);
@@ -18,8 +18,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/bookings/{booking}/reject', [BookingController::class, 'reject'])->name('bookings.reject');
     Route::resource('users', UserController::class);
 
-    // Tablet & Check-in Routes
-    Route::get('/tablet', [TabletController::class, 'index'])->name('tablet.index');
+    // Dashboard & Check-in Routes
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
     Route::post('/check-in/{id}', [\App\Http\Controllers\Api\CheckInController::class, 'checkIn']);
     Route::post('/check-out/{id}', [\App\Http\Controllers\Api\CheckInController::class, 'checkOut']);
 

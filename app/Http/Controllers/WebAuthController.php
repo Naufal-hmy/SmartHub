@@ -9,7 +9,7 @@ class WebAuthController extends Controller
 {
     public function showLoginForm()
     {
-        return view('auth.login');
+        return \Inertia\Inertia::render('Auth/Login');
     }
 
     public function login(Request $request)
@@ -23,10 +23,8 @@ class WebAuthController extends Controller
             $request->session()->regenerate();
             
             $user = Auth::user();
-            if ($user->role === 'admin') {
-                return redirect()->intended('/equipments')->with('success', 'Berhasil Login Admin!');
-            } else {
-                return redirect()->intended('/tablet')->with('success', 'Berhasil Login Member!');
+            if (in_array($user->role, ['superadmin', 'admin', 'member'])) {
+                return redirect()->intended('/dashboard')->with('message', 'Berhasil Login!');
             }
         }
 

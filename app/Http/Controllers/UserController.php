@@ -10,16 +10,18 @@ class UserController extends Controller
 {
     public function index()
     {
-        if (auth()->user()->role !== 'admin') {
-            abort(403, 'Unauthorized');
+        if (auth()->user()->role !== 'superadmin') {
+            abort(403, 'Unauthorized. Only Superadmin can manage users.');
         }
         $users = User::all();
-        return view('users.index', compact('users'));
+        return \Inertia\Inertia::render('Users/Index', [
+            'users' => $users
+        ]);
     }
 
     public function create()
     {
-        return view('users.create');
+        return \Inertia\Inertia::render('Users/Create');
     }
 
     public function store(Request $request)
@@ -28,18 +30,21 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6',
-            'role' => 'required|in:admin,member'
+            'role' => 'required|in:superadmin,admin,member',
+            'division' => 'nullable|string|max:255'
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
         User::create($validated);
 
-        return redirect()->route('users.index')->with('success', 'Pengguna berhasil ditambahkan.');
+        return redirect()->route('users.index')->with('message', 'Pengguna berhasil ditambahkan.');
     }
 
     public function edit(User $user)
     {
-        return view('users.edit', compact('user'));
+        return \Inertia\Inertia::render('Users/Edit', [
+            'user' => $user
+        ]);
     }
 
     public function update(Request $request, User $user)
@@ -48,7 +53,8 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $user->id,
             'password' => 'nullable|min:6',
-            'role' => 'required|in:admin,member'
+            'role' => 'required|in:superadmin,admin,member',
+            'division' => 'nullable|string|max:255'
         ]);
 
         if (!empty($validated['password'])) {
@@ -58,12 +64,12 @@ class UserController extends Controller
         }
 
         $user->update($validated);
-        return redirect()->route('users.index')->with('success', 'Data pengguna berhasil diubah.');
+        return redirect()->route('users.index')->with('message', 'Data pengguna berhasil diubah.');
     }
 
     public function destroy(User $user)
     {
         $user->delete();
-        return redirect()->route('users.index')->with('success', 'Pengguna berhasil dihapus.');
+        return redirect()->route('users.index')->with('message', 'Pengguna berhasil dihapus.');
     }
 }

@@ -11,9 +11,10 @@ class CheckInController extends Controller
     public function checkIn(Request $request, $id)
     {
         $booking = Booking::with('equipment')->findOrFail($id);
+        $user = auth()->user();
 
-        // Security Fix: Ensure the authenticated user owns this booking
-        if ($booking->user_id !== auth()->id()) {
+        // Security Fix: Ensure the authenticated user owns this booking OR is admin/superadmin
+        if ($booking->user_id !== $user->id && !in_array($user->role, ['superadmin', 'admin'])) {
             return $this->handleResponse($request, 'error', 'Anda tidak memiliki otoritas.', 403);
         }
 
@@ -34,8 +35,9 @@ class CheckInController extends Controller
     public function checkOut(Request $request, $id)
     {
         $booking = Booking::with('equipment')->findOrFail($id);
+        $user = auth()->user();
 
-        if ($booking->user_id !== auth()->id()) {
+        if ($booking->user_id !== $user->id && !in_array($user->role, ['superadmin', 'admin'])) {
             return $this->handleResponse($request, 'error', 'Anda tidak memiliki otoritas.', 403);
         }
 
