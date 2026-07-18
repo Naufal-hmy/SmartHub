@@ -23,9 +23,7 @@ class WebAuthController extends Controller
             $request->session()->regenerate();
             
             $user = Auth::user();
-            if (in_array($user->role, ['superadmin', 'admin'])) {
-                return redirect()->intended('/equipments')->with('message', 'Berhasil Login!');
-            } else {
+            if (in_array($user->role, ['superadmin', 'admin', 'member'])) {
                 return redirect()->intended('/dashboard')->with('message', 'Berhasil Login!');
             }
         }

@@ -14,3 +14,14 @@ Smart-Hub Management System adalah aplikasi berbasis web yang responsif untuk me
 2. **Master Data (Superadmin):** Superadmin dapat menambah, mengubah, dan menghapus perlengkapan beserta foto visual barang.
 3. **Proses Peminjaman (Member & Admin):** Pengguna melihat katalog perlengkapan yang tersedia dan membuat jadwal peminjaman. Ketua/Admin kemudian menyetujui atau menolak pengajuan tersebut.
 4. **Dashboard Check-in/Out:** Pengguna melakukan *check-in* saat mengambil barang dan *check-out* saat mengembalikan barang melalui Dashboard interaktif, yang secara otomatis memperbarui status barang (Tersedia / Dipinjam) dan mencatat riwayat peminjaman secara *real-time*.
+
+## Default Testing Credentials
+Untuk mempermudah proses evaluasi dan testing aplikasi, Anda dapat menggunakan akun bawaan berikut (password semuanya sama: `password`):
+
+- **Superadmin:**
+  - Email: `admin@gmail.com`
+- **Admin / Ketua:**
+  - Email: `ketua@gmail.com`
+- **Member:**
+  - Email: `member@gmail.com`
+

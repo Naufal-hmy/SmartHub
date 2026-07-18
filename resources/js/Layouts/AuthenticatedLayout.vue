@@ -1,6 +1,44 @@
 <template>
     <div class="min-h-screen bg-gray-50 flex">
-        <!-- Sidebar -->
+        <!-- Mobile sidebar overlay -->
+        <div v-if="sidebarOpen" class="fixed inset-0 z-40 flex md:hidden" role="dialog" aria-modal="true">
+            <div class="fixed inset-0 bg-gray-600 bg-opacity-75" @click="sidebarOpen = false" aria-hidden="true"></div>
+            <div class="relative flex w-full max-w-xs flex-1 flex-col bg-white pt-5 pb-4">
+                <div class="absolute top-0 right-0 -mr-12 pt-2">
+                    <button type="button" class="ml-1 flex h-10 w-10 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white" @click="sidebarOpen = false">
+                        <span class="sr-only">Close sidebar</span>
+                        <XMarkIcon class="h-6 w-6 text-white" aria-hidden="true" />
+                    </button>
+                </div>
+                <div class="flex flex-shrink-0 items-center px-4">
+                    <span class="text-xl font-bold text-indigo-600">Smart-Hub</span>
+                </div>
+                <div class="mt-5 h-0 flex-1 overflow-y-auto">
+                    <nav class="px-2 space-y-1">
+                        <!-- Same links as desktop -->
+                        <Link href="/equipments" :class="['flex items-center px-2 py-2 text-base font-medium rounded-md', $page.url.startsWith('/equipments') ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900']" @click="sidebarOpen = false">
+                            <CubeIcon class="mr-4 flex-shrink-0 h-6 w-6" :class="$page.url.startsWith('/equipments') ? 'text-indigo-500' : 'text-gray-400'" />
+                            Master Data
+                        </Link>
+                        <Link href="/bookings" :class="['flex items-center px-2 py-2 text-base font-medium rounded-md', $page.url.startsWith('/bookings') ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900']" @click="sidebarOpen = false">
+                            <ClipboardDocumentListIcon class="mr-4 flex-shrink-0 h-6 w-6" :class="$page.url.startsWith('/bookings') ? 'text-indigo-500' : 'text-gray-400'" />
+                            Data Peminjaman
+                        </Link>
+                        <Link v-if="$page.props.auth.user.role === 'superadmin'" href="/users" :class="['flex items-center px-2 py-2 text-base font-medium rounded-md', $page.url.startsWith('/users') ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900']" @click="sidebarOpen = false">
+                            <UsersIcon class="mr-4 flex-shrink-0 h-6 w-6" :class="$page.url.startsWith('/users') ? 'text-indigo-500' : 'text-gray-400'" />
+                            Manage Users
+                        </Link>
+                        <Link v-if="$page.props.auth.user.role === 'member'" href="/dashboard" :class="['flex items-center px-2 py-2 text-base font-medium rounded-md', $page.url.startsWith('/dashboard') ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900']" @click="sidebarOpen = false">
+                            <DeviceTabletIcon class="mr-4 flex-shrink-0 h-6 w-6" :class="$page.url.startsWith('/dashboard') ? 'text-indigo-500' : 'text-gray-400'" />
+                            Dashboard
+                        </Link>
+                    </nav>
+                </div>
+            </div>
+            <div class="w-14 flex-shrink-0" aria-hidden="true"></div>
+        </div>
+
+        <!-- Static Desktop Sidebar -->
         <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col">
             <div class="h-16 flex items-center px-6 border-b border-gray-200">
                 <span class="text-xl font-bold text-indigo-600">Smart-Hub</span>
@@ -35,7 +73,7 @@
             <!-- Top header -->
             <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-4 sm:px-6">
                 <!-- Mobile menu button -->
-                <button class="md:hidden p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100">
+                <button type="button" @click="sidebarOpen = true" class="md:hidden p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100">
                     <Bars3Icon class="h-6 w-6" aria-hidden="true" />
                 </button>
 
@@ -86,6 +124,7 @@
 </template>
 
 <script setup>
+import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { 
     CubeIcon, 
@@ -93,6 +132,9 @@ import {
     UsersIcon, 
     DeviceTabletIcon,
     Bars3Icon,
+    XMarkIcon,
     CheckCircleIcon
 } from '@heroicons/vue/24/outline';
+
+const sidebarOpen = ref(false);
 </script>
